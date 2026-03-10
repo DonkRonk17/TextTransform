@@ -1,0 +1,3 @@
+# TextTransform - Zero external dependencies (Python stdlib only)
+# Python 3.8+ required
+# Stdlib modules used: base64, hashlib, html, json, re, string, sys, textwrap, urllib.parse

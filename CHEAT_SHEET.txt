@@ -1,0 +1,310 @@
+================================================================================
+TEXTTRANSFORM v1.0.0 CHEAT SHEET
+Universal Text Transformation & Encoding Toolkit
+================================================================================
+Zero Dependencies | 64 Transformations | Pipe Friendly | Cross-Platform
+GitHub: https://github.com/DonkRonk17/TextTransform
+================================================================================
+
+QUICK START
+-----------
+1. Clone:   git clone https://github.com/DonkRonk17/TextTransform.git
+2. Run:     python texttransform.py --help
+3. Install: pip install -e .  (enables 'texttransform' CLI command)
+4. Use:     texttransform upper --text "hello"
+
+INPUT METHODS (all commands accept these)
+------------------------------------------
+  --text "your text"          Direct string input
+  --file path/to/file.txt     Read from file
+  echo "text" | texttransform Read from stdin (pipe)
+
+================================================================================
+ENCODING & DECODING
+--------------------------------------------------------------------------------
+  base64-encode          Encode text to Base64
+  base64-decode          Decode Base64 string
+  hex-encode             Encode text to hex
+  hex-decode             Decode hex string
+  url-encode             Percent-encode for URLs
+  url-decode             Decode percent-encoded text
+  html-encode            Encode HTML entities (&lt; &gt; etc.)
+  html-decode            Decode HTML entities
+  binary-encode          Encode to space-separated binary bits
+  binary-decode          Decode space-separated binary bits
+
+  Examples:
+    texttransform base64-encode --text "hello"         -> aGVsbG8=
+    texttransform base64-decode --text "aGVsbG8="      -> hello
+    texttransform hex-encode --text "ATLAS"            -> 41544c4153
+    texttransform url-encode --text "a b&c"            -> a%20b%26c
+    texttransform html-encode --text '<b>bold</b>'     -> &lt;b&gt;bold&lt;/b&gt;
+
+================================================================================
+HASHING
+--------------------------------------------------------------------------------
+  md5                    MD5 hash (32 hex chars) - checksums only, NOT passwords
+  sha1                   SHA-1 hash (40 hex chars)
+  sha256                 SHA-256 hash (64 hex chars) - recommended general use
+  sha512                 SHA-512 hash (128 hex chars) - maximum security
+
+  Examples:
+    texttransform sha256 --text "my-api-key"
+    texttransform md5 --text "checksum-this"
+    echo "data" | texttransform sha256
+
+================================================================================
+CASE CONVERSION
+--------------------------------------------------------------------------------
+  upper                  HELLO WORLD
+  lower                  hello world
+  title                  Hello World
+  swapcase               hELLO wORLD
+  camel                  myVariableName    (from my_variable_name or "my var")
+  snake                  my_variable_name  (from myVariableName or "my var")
+  kebab                  my-variable-name  (from any format)
+  pascal                 MyVariableName    (from any format)
+  slug                   my-blog-post      (URL-safe, strips specials)
+
+  Examples:
+    texttransform snake  --text "MyApiHandler"        -> my_api_handler
+    texttransform camel  --text "user_profile_id"     -> userProfileId
+    texttransform pascal --text "get user profile"    -> GetUserProfile
+    texttransform slug   --text "  My Post Title!  "  -> my-post-title
+
+================================================================================
+LINE OPERATIONS
+--------------------------------------------------------------------------------
+  sort                   Sort lines A-Z
+  sort-reverse           Sort lines Z-A
+  unique                 Remove duplicate lines (keeps first occurrence)
+  reverse                Reverse the order of lines
+  count                  Count number of lines (returns just the number)
+  number                 Prefix each line with its line number
+  grep       --arg PAT   Keep only lines matching regex PATTERN
+  grep-v     --arg PAT   Keep only lines NOT matching PATTERN
+  head       --arg N     Keep first N lines (default: 10)
+  tail       --arg N     Keep last N lines (default: 10)
+  trim-lines             Strip leading/trailing whitespace from each line
+  remove-empty           Remove all blank/whitespace-only lines
+
+  Examples:
+    texttransform sort --file wordlist.txt
+    texttransform grep --arg "^ERROR" --file app.log
+    texttransform head --arg 20 --file large.log
+    cat data.txt | texttransform sort | texttransform unique
+    texttransform count --file server.log
+
+================================================================================
+TEXT FORMATTING
+--------------------------------------------------------------------------------
+  trim                   Remove leading/trailing whitespace
+  squeeze                Collapse multiple spaces into one
+  wrap       --arg W     Word-wrap at W characters (default: 80)
+  indent     --arg P     Prefix each line with P (default: 4 spaces)
+  dedent                 Remove common leading whitespace
+  truncate   --arg N     Truncate to N chars, append "..." (default: 100)
+  pad-left   --arg N     Right-align in N-char field (default: 10)
+  pad-right  --arg N     Left-align in N-char field (default: 10)
+
+  Examples:
+    texttransform trim     --text "  hello world  "   -> hello world
+    texttransform squeeze  --text "too   many spaces"  -> too many spaces
+    texttransform wrap     --arg 60 --file README.md
+    texttransform indent   --arg "> " --file quote.txt
+    texttransform truncate --arg 50 --text "very long text..."
+    texttransform pad-left --arg 8 --text "42"        -> "      42"
+
+================================================================================
+ESCAPE & UNESCAPE
+--------------------------------------------------------------------------------
+  json-escape            Escape for use in JSON string values
+  json-unescape          Unescape JSON-escaped string
+  backslash-escape       Escape \n, \t, \r, \\
+  backslash-unescape     Unescape backslash sequences
+
+  Examples:
+    texttransform json-escape        --text 'say "hello"'   -> say \"hello\"
+    texttransform backslash-escape   --text "line1\nline2"  -> line1\nline2
+    texttransform backslash-unescape --text "line1\nline2"  -> line1 (newline) line2
+
+================================================================================
+JSON OPERATIONS
+--------------------------------------------------------------------------------
+  json-pretty            Pretty-print JSON with 2-space indent
+  json-minify            Remove all whitespace from JSON
+  json-keys              List all keys (sorted) from JSON object or array
+
+  Examples:
+    texttransform json-pretty --file data.json
+    texttransform json-minify --file config.json > config.min.json
+    texttransform json-keys   --text '{"b":2,"a":1}'   -> a (newline) b
+    curl https://api.example.com | texttransform json-pretty
+
+================================================================================
+PATTERN EXTRACTION
+--------------------------------------------------------------------------------
+  extract-emails         Find all email addresses (one per line)
+  extract-urls           Find all http/https URLs (one per line)
+  extract-ips            Find all IPv4 addresses (one per line)
+  extract-digits         Find all number sequences (one per line)
+
+  Examples:
+    texttransform extract-emails --file database.csv
+    texttransform extract-urls   --file page.html
+    texttransform extract-ips    --file access.log | sort | uniq -c
+    texttransform extract-digits --text "Order #1234, $99.99"
+
+================================================================================
+MISCELLANEOUS
+--------------------------------------------------------------------------------
+  rot13                  ROT-13 cipher (same command to encode and decode)
+  reverse-text           Reverse all characters ("hello" -> "olleh")
+  repeat     --arg N     Repeat text N times (default: 2)
+  length                 Character count (including spaces)
+  words                  Word count
+  chars                  Character count (no spaces)
+  lines-count            Line count (alias for count)
+  remove-punct           Remove all punctuation characters
+  remove-digits          Remove all digit characters
+  remove-whitespace      Remove all whitespace characters
+  slug                   URL-safe slug (also in Case Conversion)
+
+  Examples:
+    texttransform length    --text "hello world"   -> 11
+    texttransform words     --text "hello world"   -> 2
+    texttransform rot13     --text "Hello"          -> Uryyb
+    texttransform repeat    --arg 3 --text "abc"   -> abcabcabc
+    texttransform remove-punct --text "hello, world!"  -> hello world
+
+================================================================================
+SPECIAL COMMANDS
+--------------------------------------------------------------------------------
+  list                   Show all 64 transformations by category
+  list --flat            One command per line (for scripting/grep)
+  info                   Analyze text: chars, words, lines, hashes, patterns
+  chain --commands "..."  Apply multiple transforms in sequence
+  version / --version    Show version number
+
+================================================================================
+CHAIN MODE SYNTAX
+--------------------------------------------------------------------------------
+  texttransform chain --commands "TRANSFORM1,TRANSFORM2,TRANSFORM3" --text "input"
+
+  With arguments:  "head:10,sort,unique"  (colon separates command:arg)
+
+  Common chains:
+    "trim,lower,slug"              Normalize for URL slug
+    "trim,sha256"                  Normalize then hash
+    "trim-lines,remove-empty,sort" Clean up a list
+    "json-pretty,json-minify"      Roundtrip JSON (validate)
+    "extract-emails,sort,unique"   Clean email list
+    "head:10,number"               Numbered first 10 lines
+
+================================================================================
+PYTHON API
+--------------------------------------------------------------------------------
+  from texttransform import TextTransformer
+
+  t = TextTransformer()
+
+  # Single transform
+  t.transform("hello world", "upper")        -> "HELLO WORLD"
+  t.transform("MyClass", "snake")            -> "my_class"
+  t.transform("hello", "base64-encode")      -> "aGVsbG8="
+  t.transform("password", "sha256")          -> [64-char hex]
+
+  # With argument
+  t.transform("line1\nline2\nline3", "head", "2")  -> "line1\nline2"
+  t.transform("hello world", "wrap", "5")           -> wrapped text
+  t.transform("text", "grep", "^tex")               -> "text"
+
+  # Get all commands
+  t.commands   -> sorted list of 64 command names
+
+  # Error handling
+  try:
+      t.transform(text, "base64-decode")
+  except RuntimeError as e:
+      print(f"Decode failed: {e}")
+  except ValueError as e:
+      print(f"Unknown command: {e}")
+
+================================================================================
+INTEGRATION WITH TEAM BRAIN TOOLS
+--------------------------------------------------------------------------------
+  With JSONQuery:
+    jsonquery get --file data.json ".api_key" | texttransform sha256
+
+  With CSVQuery:
+    csvquery filter --file users.csv "active=true" | texttransform extract-emails
+
+  With SynapseLink (minify before sending):
+    data = json.dumps(payload)
+    compact = t.transform(data, "json-minify")
+    # send compact via SynapseLink
+
+  With AgentHealth (generate session IDs):
+    session_id = t.transform(f"atlas-{time.time()}", "sha256")[:12]
+
+================================================================================
+COMMON WORKFLOWS
+--------------------------------------------------------------------------------
+  API Auth Setup:
+    AUTH=$(python texttransform.py base64-encode --text "user:password")
+    curl -H "Authorization: Basic $AUTH" https://api.example.com
+
+  Extract & Deduplicate Emails:
+    cat logs/*.log | python texttransform.py extract-emails | \
+      python texttransform.py sort | python texttransform.py unique
+
+  Normalize a Database Column Name:
+    python texttransform.py snake --text "UserProfileID"
+
+  Prettify API Response:
+    curl -s https://api.example.com/data | python texttransform.py json-pretty
+
+  Hash a Config File:
+    python texttransform.py sha256 --file config.yaml
+
+  Prepare a URL Slug:
+    python texttransform.py chain --commands "trim,lower,slug" \
+      --text "  My Blog Post Title!  "
+
+================================================================================
+TROUBLESHOOTING
+--------------------------------------------------------------------------------
+  Error: "No input provided"
+    -> Use --text, --file, or pipe input: echo "text" | texttransform upper
+
+  Error: "Transform 'base64-decode' failed"
+    -> Input must be valid Base64 (no extra chars, correct padding)
+    -> Use --text "aGVsbG8=" (exact Base64 string)
+
+  Error: "Transform 'json-pretty' failed"
+    -> Input must be valid JSON
+    -> Use a JSON validator first: texttransform json-pretty --file data.json
+
+  Error: "grep requires --arg PATTERN"
+    -> Add the pattern: texttransform grep --arg "ERROR" --file log.txt
+
+  Empty output from extract-*:
+    -> No matches found (not an error) - check your input text
+
+  Windows encoding issues:
+    -> Add at script start: [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+
+================================================================================
+RESOURCES
+--------------------------------------------------------------------------------
+  Main Documentation:  TextTransform/README.md
+  Examples:            TextTransform/EXAMPLES.md
+  Integration Plan:    TextTransform/INTEGRATION_PLAN.md
+  Quick Start Guides:  TextTransform/QUICK_START_GUIDES.md
+  GitHub:              https://github.com/DonkRonk17/TextTransform
+  Issues:              https://github.com/DonkRonk17/TextTransform/issues
+
+================================================================================
+BUILT BY ATLAS (Team Brain) | For: Logan Smith / Metaphy LLC | v1.0.0
+Quality is not an act, it is a habit.
+================================================================================
